@@ -1,0 +1,19 @@
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# Local datasets
+data/raw/
+data/cache/
+data/processed/
+
+# Generated models and outputs
+models/
+outputs/
+
+# IDE / OS
+.vscode/
+.DS_Store
