@@ -32,7 +32,7 @@ MIN_CHILD_WEIGHTS = (1, 5, 25)
 def load_split(name):
     path = PROCESSED_DIR / f"{name}.csv"
     if not path.is_file():
-        raise SystemExit(f"Missing {path}. Run src/preprocessing.py first.")
+        raise SystemExit(f"Missing {path}. Run the preprocessing script first.")
 
     data = pd.read_csv(
         path,
@@ -118,22 +118,25 @@ def main():
     print(f"Saved {MODEL_PATH}")
 
 
-def evaluate_test():
+def evaluate_test(random_split=False):
     if not MODEL_PATH.is_file():
         raise SystemExit(f"Missing {MODEL_PATH}. Run this script without --test first.")
-
-    if __package__:
-        from .preprocessing import load_year, preprocess
-    else:
-        from preprocessing import load_year, preprocess
 
     bundle = joblib.load(MODEL_PATH)
     model = bundle["pipeline"]
     threshold = bundle["threshold"]
-    with redirect_stdout(StringIO()):
-        test = preprocess(load_year(2025))
-    target = test["target"]
-    probabilities = model.predict_proba(test[list(model.feature_names_in_)])[:, 1]
+    if random_split:
+        features, target = load_split("test")
+    else:
+        if __package__:
+            from .preprocessing import load_year, preprocess
+        else:
+            from preprocessing import load_year, preprocess
+
+        with redirect_stdout(StringIO()):
+            test = preprocess(load_year(2025))
+        features, target = test[list(model.feature_names_in_)], test["target"]
+    probabilities = model.predict_proba(features)[:, 1]
     predictions = probabilities >= threshold
 
     params = model.named_steps["classifier"].get_params()
@@ -151,8 +154,13 @@ def evaluate_test():
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description="Train or evaluate AppealAssist boosted trees.")
-    parser.add_argument("--test", action="store_true", help="Evaluate the saved model on 2025.")
-    if parser.parse_args().test:
-        evaluate_test()
+    parser.add_argument("--test", action="store_true", help="Evaluate the saved model on the test set.")
+    parser.add_argument("--random", action="store_true", help="Use the random split from src/preprocessing_random.py.")
+    args = parser.parse_args()
+    if args.random:
+        PROCESSED_DIR = PROCESSED_DIR / "random"
+        MODEL_PATH = Path("models/boosted_trees_random.joblib")
+    if args.test:
+        evaluate_test(args.random)
     else:
         main()

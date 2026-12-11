@@ -218,6 +218,23 @@ Do not randomly mix years for the primary evaluation. Do not inspect
 applicable, check for parcel/appeal groups that could cross partitions
 and keep related records together.
 
+### Random split
+
+As a secondary comparison, records from 2021 to 2025 can be pooled and
+split at random into 60 percent train, 20 percent validation and 20
+percent test. Parcels and appeal cases that appear together stay in the
+same split, so no property or case is in both train and test. This needs
+all five years downloaded.
+
+``` bash
+python src/preprocessing_random.py
+python src/boosted_trees.py --random
+python src/boosted_trees.py --random --test
+```
+
+The split is saved in data/processed/random and the model is saved
+separately, so the yearly results are not affected.
+
 ### Target and leakage prevention
 
 Create the target from the numeric values:
