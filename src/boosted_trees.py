@@ -34,9 +34,9 @@ HISTORY_AND_SALES_FEATURES = [
 NUMERIC_FEATURES = ["mailed_bldg", "mailed_land", "mailed_tot", *HISTORY_AND_SALES_FEATURES]
 CATEGORICAL_FEATURES = ["class", "township_code", "appeal_type"]
 FEATURES = NUMERIC_FEATURES + CATEGORICAL_FEATURES
-LEARNING_RATES = (0.05, 0.1, 0.2)
-MAX_DEPTHS = (3, 4, 5, 6)
-MIN_CHILD_WEIGHTS = (1, 5, 25)
+LEARNING_RATES = (0.1, 0.2, 0.3)
+MAX_DEPTHS = (4, 6, 8)
+MIN_CHILD_WEIGHTS = (5, 25, 100)
 
 
 def load_split(name):
