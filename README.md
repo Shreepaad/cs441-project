@@ -71,6 +71,9 @@ Run commands from the repository root (`AppealAssist/`):
 # Install project dependencies
 python -m pip install -r requirements.txt
 
+# On Mac, install this for XGBoost
+brew install libomp
+
 # Download training years
 python -u src/data_download.py --years 2021 2022 2023
 
@@ -266,6 +269,7 @@ The planned models are:
 
 -   Regularized Logistic Regression as the baseline model
 -   Random Forest as a non-linear comparison
+-   XGBoost gradient boosted trees as another non-linear comparison
 
 Use preprocessing pipelines so imputers, encoders, and scalers are
 fitted on training data only. Apply the fitted pipeline to validation
