@@ -7,9 +7,10 @@ from sklearn.model_selection import GroupShuffleSplit
 
 from preprocessing import load_all_years, preprocess
 
-# Random 60/20/20 split of 2021-2025. Parcels and shared appeal cases stay in one split.
+# Random 75/25 train/validation split of 2021-2024. Parcels and shared appeal cases
+# stay in one split. 2025 is still the test set.
 OUTPUT_DIR = Path("data/processed/random")
-YEARS = [2021, 2022, 2023, 2024, 2025]
+YEARS = [2021, 2022, 2023, 2024]
 SEED = 0
 
 
@@ -32,11 +33,10 @@ def main():
     data = preprocess(load_all_years(YEARS)).reset_index(drop=True)
     data["group"] = link_groups(data)
 
-    rest, test = split_by_group(data, 0.2)
-    train, validation = split_by_group(rest, 0.25)
+    train, validation = split_by_group(data, 0.25)
 
     OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
-    for name, split in [("train", train), ("validation", validation), ("test", test)]:
+    for name, split in [("train", train), ("validation", validation)]:
         path = OUTPUT_DIR / f"{name}.csv"
         split.drop(columns="group").to_csv(path, index=False)
         print(f"{name}: {len(split):,} rows, reduction rate {split['target'].mean():.4f}, saved {path}")

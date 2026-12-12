@@ -220,11 +220,11 @@ and keep related records together.
 
 ### Random split
 
-As a secondary comparison, records from 2021 to 2025 can be pooled and
-split at random into 60 percent train, 20 percent validation and 20
-percent test. Parcels and appeal cases that appear together stay in the
-same split, so no property or case is in both train and test. This needs
-all five years downloaded.
+As a secondary comparison, records from 2021 to 2024 can be pooled and
+split at random into 75 percent train and 25 percent validation. Parcels
+and appeal cases that appear together stay in the same split, so no
+property or case is in both train and validation. The test set is still
+2025.
 
 ``` bash
 python src/preprocessing_random.py
