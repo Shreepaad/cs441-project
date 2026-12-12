@@ -41,8 +41,8 @@ FEATURES = NUMERIC_FEATURES + CATEGORICAL_FEATURES
 C_VALUES = (1.0, 0.0001, 0.0003, 0.001, 0.003, 0.01, 0.1, 10.0, 100.0)
 
 
-def load_split(name):
-    path = PROCESSED_DIR / f"{name}.csv"
+def load_split(name, processed_dir=PROCESSED_DIR):
+    path = processed_dir / f"{name}.csv"
     if not path.is_file():
         raise SystemExit(f"Missing {path}. Run src/preprocessing.py first.")
 
@@ -59,9 +59,9 @@ def load_split(name):
     return complete[FEATURES], complete["target"]
 
 
-def main():
-    train_features, train_target = load_split("train")
-    validation_features, validation_target = load_split("validation")
+def main(processed_dir=PROCESSED_DIR, model_path=MODEL_PATH):
+    train_features, train_target = load_split("train", processed_dir)
+    validation_features, validation_target = load_split("validation", processed_dir)
 
     transform = ColumnTransformer([
         ("numeric", StandardScaler(), NUMERIC_FEATURES),
@@ -107,22 +107,22 @@ def main():
     print(f"Precision: {precision_score(validation_target, predictions):.4f}")
     print(f"Recall: {recall_score(validation_target, predictions):.4f}")
 
-    MODEL_PATH.parent.mkdir(parents=True, exist_ok=True)
-    joblib.dump({"pipeline": model, "threshold": threshold}, MODEL_PATH)
-    print(f"Saved {MODEL_PATH}")
+    model_path.parent.mkdir(parents=True, exist_ok=True)
+    joblib.dump({"pipeline": model, "threshold": threshold}, model_path)
+    print(f"Saved {model_path}")
 
 
-def evaluate_test():
-    if not MODEL_PATH.is_file():
-        raise SystemExit(f"Missing {MODEL_PATH}. Run this script without --test first.")
+def evaluate_test(processed_dir=PROCESSED_DIR, model_path=MODEL_PATH):
+    if not model_path.is_file():
+        raise SystemExit(f"Missing {model_path}. Run this script without --test first.")
 
-    bundle = joblib.load(MODEL_PATH)
+    bundle = joblib.load(model_path)
     model = bundle["pipeline"]
     threshold = bundle["threshold"]
     if list(model.feature_names_in_) != FEATURES:
-        raise SystemExit(f"{MODEL_PATH} uses older features. Retrain without --test first.")
+        raise SystemExit(f"{model_path} uses older features. Retrain without --test first.")
 
-    test_features, target = load_split("test")
+    test_features, target = load_split("test", processed_dir)
     probabilities = model.predict_proba(test_features)[:, 1]
     predictions = probabilities >= threshold
 
