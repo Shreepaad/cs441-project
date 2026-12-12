@@ -1,6 +1,4 @@
 import argparse
-from contextlib import redirect_stdout
-from io import StringIO
 from pathlib import Path
 
 import joblib
@@ -20,7 +18,24 @@ from sklearn.preprocessing import OneHotEncoder, StandardScaler
 
 PROCESSED_DIR = Path("data/processed")
 MODEL_PATH = Path("models/logistic_regression.joblib")
-NUMERIC_FEATURES = ["mailed_bldg", "mailed_land", "mailed_tot"]
+HISTORY_AND_SALES_FEATURES = [
+    "pct_change",
+    "nbhd_median_change",
+    "relative_change",
+    "prev_relative_reduction",
+    "has_prior",
+    "reassessment_year",
+    "has_recent_sale",
+    "years_since_sale",
+    "sale_ratio",
+    "relative_sale_ratio",
+]
+NUMERIC_FEATURES = [
+    "mailed_bldg",
+    "mailed_land",
+    "mailed_tot",
+    *HISTORY_AND_SALES_FEATURES,
+]
 CATEGORICAL_FEATURES = ["class", "township_code", "appeal_type"]
 FEATURES = NUMERIC_FEATURES + CATEGORICAL_FEATURES
 C_VALUES = (1.0, 0.0001, 0.0003, 0.001, 0.003, 0.01, 0.1, 10.0, 100.0)
@@ -36,7 +51,9 @@ def load_split(name):
         usecols=FEATURES + ["target"],
         dtype={column: str for column in CATEGORICAL_FEATURES},
     )
-    complete = data.dropna()
+    complete = data.dropna().copy()
+    for column in HISTORY_AND_SALES_FEATURES:
+        complete[column] = complete[column].replace(-999, 0).clip(-5, 5)
     if set(complete["target"].unique()) != {0, 1}:
         raise SystemExit(f"{path} must contain both binary target classes.")
     return complete[FEATURES], complete["target"]
@@ -99,18 +116,14 @@ def evaluate_test():
     if not MODEL_PATH.is_file():
         raise SystemExit(f"Missing {MODEL_PATH}. Run this script without --test first.")
 
-    if __package__:
-        from .preprocessing import load_year, preprocess
-    else:
-        from preprocessing import load_year, preprocess
-
     bundle = joblib.load(MODEL_PATH)
     model = bundle["pipeline"]
     threshold = bundle["threshold"]
-    with redirect_stdout(StringIO()):
-        test = preprocess(load_year(2025))
-    target = test["target"]
-    probabilities = model.predict_proba(test[list(model.feature_names_in_)])[:, 1]
+    if list(model.feature_names_in_) != FEATURES:
+        raise SystemExit(f"{MODEL_PATH} uses older features. Retrain without --test first.")
+
+    test_features, target = load_split("test")
+    probabilities = model.predict_proba(test_features)[:, 1]
     predictions = probabilities >= threshold
 
     print(f"Test C: {model.named_steps['classifier'].C:g}")
