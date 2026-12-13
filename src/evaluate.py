@@ -7,7 +7,6 @@ from sklearn.metrics import average_precision_score
 
 import boosted_trees
 import logistic_regression
-import random_forest
 from preprocessing import link_groups
 
 N_BOOT = 1000
@@ -18,8 +17,6 @@ MODELS = {
     "Logistic regression (random)": ("models/logistic_regression_random.joblib", logistic_regression.load_split),
     "XGBoost (temporal)": ("models/boosted_trees.joblib", boosted_trees.load_split),
     "XGBoost (random)": ("models/boosted_trees_random.joblib", boosted_trees.load_split),
-    "Random forest (temporal)": ("models/random_forest.joblib", random_forest.load_split),
-    "Random forest (random)": ("models/random_forest_random.joblib", random_forest.load_split),
 }
 
 

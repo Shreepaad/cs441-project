@@ -9,8 +9,6 @@ BASELINE = 0.162
 RESULTS = [
     ("Logistic regression (random)", 0.277, 0.266, 0.290),
     ("Logistic regression (temporal)", 0.275, 0.263, 0.289),
-    ("Random forest (temporal)", 0.273, 0.253, 0.298),
-    ("Random forest (random)", 0.270, 0.250, 0.294),
     ("XGBoost (random)", 0.262, 0.240, 0.289),
     ("XGBoost (temporal)", 0.258, 0.238, 0.284),
 ]

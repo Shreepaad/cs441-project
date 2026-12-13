@@ -9,8 +9,7 @@ from evaluate import MODELS
 OUTPUT = Path("outputs/figures/pr_curves.png")
 SHOWN = {
     "Logistic regression (temporal)": "#257de0",
-    "Random forest (temporal)": "#f47230",
-    "XGBoost (temporal)": "#00b894",
+    "XGBoost (temporal)": "#f47230",
 }
 
 fig, ax = plt.subplots(figsize=(7, 5))
