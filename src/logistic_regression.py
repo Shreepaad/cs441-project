@@ -41,6 +41,14 @@ FEATURES = NUMERIC_FEATURES + CATEGORICAL_FEATURES
 C_VALUES = (1.0, 0.0001, 0.0003, 0.001, 0.003, 0.01, 0.1, 10.0, 100.0)
 
 
+def use_original_features():
+    # Train on only the original 6 features, from before history and sales were added.
+    global HISTORY_AND_SALES_FEATURES, NUMERIC_FEATURES, FEATURES
+    HISTORY_AND_SALES_FEATURES = []
+    NUMERIC_FEATURES = ["mailed_bldg", "mailed_land", "mailed_tot"]
+    FEATURES = NUMERIC_FEATURES + CATEGORICAL_FEATURES
+
+
 def load_split(name, processed_dir=PROCESSED_DIR):
     path = processed_dir / f"{name}.csv"
     if not path.is_file():
@@ -137,7 +145,13 @@ def evaluate_test(processed_dir=PROCESSED_DIR, model_path=MODEL_PATH):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description="Train or evaluate AppealAssist logistic regression.")
     parser.add_argument("--test", action="store_true", help="Evaluate the saved model on 2025.")
-    if parser.parse_args().test:
-        evaluate_test()
+    parser.add_argument("--original", action="store_true", help="Use only the original 6 features.")
+    args = parser.parse_args()
+    model_path = MODEL_PATH
+    if args.original:
+        use_original_features()
+        model_path = Path("models/logistic_regression_original.joblib")
+    if args.test:
+        evaluate_test(PROCESSED_DIR, model_path)
     else:
-        main()
+        main(PROCESSED_DIR, model_path)

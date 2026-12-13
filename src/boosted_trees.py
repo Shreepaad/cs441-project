@@ -159,10 +159,16 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description="Train or evaluate AppealAssist boosted trees.")
     parser.add_argument("--test", action="store_true", help="Evaluate the saved model on 2025.")
     parser.add_argument("--split", choices=["temporal", "random"], default="temporal")
+    parser.add_argument("--original", action="store_true", help="Use only the original 6 features and the grid used for them.")
     args = parser.parse_args()
     if args.split == "random":
         PROCESSED_DIR = PROCESSED_DIR / "random"
         MODEL_PATH = Path("models/boosted_trees_random.joblib")
+    if args.original:
+        NUMERIC_FEATURES = ["mailed_bldg", "mailed_land", "mailed_tot"]
+        FEATURES = NUMERIC_FEATURES + CATEGORICAL_FEATURES
+        LEARNING_RATES, MAX_DEPTHS, MIN_CHILD_WEIGHTS = (0.05, 0.1, 0.2), (3, 4, 5, 6), (1, 5, 25)
+        MODEL_PATH = MODEL_PATH.with_name(MODEL_PATH.stem + "_original.joblib")
     if args.test:
         evaluate_test()
     else:

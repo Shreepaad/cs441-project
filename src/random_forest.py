@@ -293,9 +293,15 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("--test", action="store_true")
     parser.add_argument("--split", choices=["temporal", "random"], default="temporal")
+    parser.add_argument("--original", action="store_true", help="Use only the original 6 features.")
     args = parser.parse_args()
 
     set_split(args.split)
+    if args.original:
+        VARIANT_FEATURES["original"] = []
+        VARIANTS = ("original",)
+        MODEL_PATH = MODEL_PATH.with_name(MODEL_PATH.stem + "_original.joblib")
+        BACKUP_PATH = BACKUP_PATH.with_name(BACKUP_PATH.stem + "_original.joblib")
 
     if args.test:
         evaluate_test()

@@ -43,26 +43,30 @@ From `src/evaluate.py`, a paired bootstrap on the 2025 test with 1000 samples. E
 
 ## Key takeaways
 
-All models beat random guessing, but modestly, with the best test AP about 1.7 times the baseline. Every model's 95% interval is well above the 0.162 baseline, so all four are significantly better than random. XGBoost led on validation, but on 2025 logistic regression scored higher and barely dropped from validation to test. None of the gaps between models are statistically significant, and temporal and random training made no significant difference for either model. The new features raised logistic regression's test AP from 0.204 to 0.275 and XGBoost's from 0.248 to 0.258. Random validation overstated every model's real performance on 2025. An earlier random split that only grouped by property leaked shared appeal cases and inflated validation AP to 0.534, which keeping whole cases together fixed.
+All models beat random guessing, but modestly, with the best test AP about 1.7 times the baseline. Every model's 95% interval is well above the 0.162 baseline, so all four are significantly better than random. XGBoost led on validation, but on 2025 logistic regression scored higher and barely dropped from validation to test. None of the gaps between models are statistically significant, and temporal and random training made no significant difference for either model. Since AP is tied, we give two options on the temporal split. Logistic regression favors precision (0.411 precision, 0.113 recall) and XGBoost favors recall (0.278 precision, 0.313 recall). The new features raised logistic regression's test AP from 0.204 to 0.275 on temporal and XGBoost's from 0.258 to 0.262 on random. Random validation overstated every model's real performance on 2025. An earlier random split that only grouped by property leaked shared appeal cases and inflated validation AP to 0.534, which keeping whole cases together fixed.
 
 The cutoff is the score above which a model flags an appeal, chosen on validation to favor precision (F0.5). Precision is how often a flag is right and recall is the share of real reductions flagged. Always guessing "no reduction" gives 16.2 percent error on 2025, so error is not a useful comparison here.
 
 ## Original 6 features
 
-Results from before the history and sales features. The XGBoost rows are from our runs of `src/boosted_trees.py`. The logistic regression row is from a teammate's run of an earlier version, with validation and test from separate runs (test cutoff 0.329).
+Results from before the history and sales features, from `--original` runs of each model script on the same data. As with 16 features, the tree model kept for testing is the one with the higher validation AP on each split, which is random forest for temporal (0.292 vs 0.289) and XGBoost for random (0.397 vs 0.396). Logistic regression is tested on both splits as the baseline.
 
 **2025 test**
 
 | Model | Split | Test AP | Precision | Recall | Error |
 |---|---|---|---|---|---|
 | Logistic regression | Temporal | 0.204 | 0.368 | 0.154 | 18.0% |
-| XGBoost | Temporal | 0.248 | 0.304 | 0.253 | 21.5% |
+| Logistic regression | Random | 0.225 | 0.277 | 0.173 | 20.7% |
+| Random forest | Temporal | 0.248 | 0.292 | 0.230 | 21.5% |
 | XGBoost | Random | 0.258 | 0.280 | 0.367 | 25.5% |
 
 **Validation**
 
 | Model | Split | Validation AP | Cutoff | Precision | Recall | Error |
 |---|---|---|---|---|---|---|
-| Logistic regression | Temporal | 0.277 | 0.341 | 0.425 | 0.173 | not reported |
+| Logistic regression | Temporal | 0.278 | 0.329 | 0.418 | 0.178 | 22.6% |
+| Logistic regression | Random | 0.340 | 0.303 | 0.370 | 0.276 | 29.4% |
 | XGBoost | Temporal | 0.289 | 0.368 | 0.321 | 0.254 | 27.1% |
 | XGBoost | Random | 0.397 | 0.323 | 0.419 | 0.363 | 28.1% |
+| Random forest | Temporal | 0.292 | 0.370 | 0.315 | 0.240 | 27.1% |
+| Random forest | Random | 0.396 | 0.331 | 0.447 | 0.318 | 26.5% |
