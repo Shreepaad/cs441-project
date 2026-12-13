@@ -17,7 +17,7 @@ All models use the 16 features (the original 6 plus history and sales).
 
 Baseline AP is 0.211 for temporal validation and 0.246 for random validation, so compare models within a split.
 
-We picked which models to keep from validation AP. Random forest was also trained on both splits, but XGBoost scored higher on validation in both (0.346 vs 0.319 temporal, 0.508 vs 0.499 random), so we kept XGBoost as the tree model and dropped random forest. Logistic regression stays as the baseline.
+We picked which models to keep from validation AP. XGBoost scored higher than random forest on both splits (0.346 vs 0.319 temporal, 0.508 vs 0.499 random), so we kept XGBoost as the tree model and dropped random forest from the test results. Logistic regression stays as the baseline.
 
 | Model | Split | Validation AP | Cutoff | Precision | Recall | Error |
 |---|---|---|---|---|---|---|
@@ -25,6 +25,8 @@ We picked which models to keep from validation AP. Random forest was also traine
 | Logistic regression | Random | 0.374 | 0.299 | 0.385 | 0.376 | 30.2% |
 | XGBoost | Temporal | 0.346 | 0.386 | 0.385 | 0.285 | 24.7% |
 | XGBoost | Random | 0.508 | 0.452 | 0.578 | 0.307 | 22.6% |
+| Random forest | Temporal | 0.319 | 0.415 | 0.349 | 0.290 | 26.5% |
+| Random forest | Random | 0.499 | 0.378 | 0.545 | 0.370 | 23.1% |
 
 ## Significance
 
