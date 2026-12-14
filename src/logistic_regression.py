@@ -145,13 +145,17 @@ def evaluate_test(processed_dir=PROCESSED_DIR, model_path=MODEL_PATH):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description="Train or evaluate AppealAssist logistic regression.")
     parser.add_argument("--test", action="store_true", help="Evaluate the saved model on 2025.")
+    parser.add_argument("--split", choices=["temporal", "random"], default="temporal")
     parser.add_argument("--original", action="store_true", help="Use only the original 6 features.")
     args = parser.parse_args()
-    model_path = MODEL_PATH
+    processed_dir, model_path = PROCESSED_DIR, MODEL_PATH
+    if args.split == "random":
+        processed_dir = PROCESSED_DIR / "random"
+        model_path = Path("models/logistic_regression_random.joblib")
     if args.original:
         use_original_features()
-        model_path = Path("models/logistic_regression_original.joblib")
+        model_path = model_path.with_name(model_path.stem + "_original.joblib")
     if args.test:
-        evaluate_test(PROCESSED_DIR, model_path)
+        evaluate_test(processed_dir, model_path)
     else:
-        main(PROCESSED_DIR, model_path)
+        main(processed_dir, model_path)

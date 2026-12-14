@@ -37,8 +37,8 @@ python src/preprocessing.py --split temporal
 python src/preprocessing.py --split random
 
 # Train on validation (add --test to evaluate the saved model on 2025)
-python src/logistic_regression.py
-python src/logistic_regression_random.py
+python src/logistic_regression.py --split temporal
+python src/logistic_regression.py --split random
 python src/boosted_trees.py --split temporal
 python src/boosted_trees.py --split random
 python src/random_forest.py --split temporal
