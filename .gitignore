@@ -10,9 +10,8 @@ data/raw/
 data/cache/
 data/processed/
 
-# Generated models and outputs
+# Generated models
 models/
-outputs/
 
 # IDE / OS
 .vscode/

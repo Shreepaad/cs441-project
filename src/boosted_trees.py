@@ -1,6 +1,4 @@
 import argparse
-from contextlib import redirect_stdout
-from io import StringIO
 from itertools import product
 from pathlib import Path
 
@@ -21,18 +19,30 @@ from xgboost import XGBClassifier
 
 PROCESSED_DIR = Path("data/processed")
 MODEL_PATH = Path("models/boosted_trees.joblib")
-NUMERIC_FEATURES = ["mailed_bldg", "mailed_land", "mailed_tot"]
+HISTORY_AND_SALES_FEATURES = [
+    "pct_change",
+    "nbhd_median_change",
+    "relative_change",
+    "prev_relative_reduction",
+    "has_prior",
+    "reassessment_year",
+    "has_recent_sale",
+    "years_since_sale",
+    "sale_ratio",
+    "relative_sale_ratio",
+]
+NUMERIC_FEATURES = ["mailed_bldg", "mailed_land", "mailed_tot", *HISTORY_AND_SALES_FEATURES]
 CATEGORICAL_FEATURES = ["class", "township_code", "appeal_type"]
 FEATURES = NUMERIC_FEATURES + CATEGORICAL_FEATURES
-LEARNING_RATES = (0.05, 0.1, 0.2)
-MAX_DEPTHS = (3, 4, 5, 6)
-MIN_CHILD_WEIGHTS = (1, 5, 25)
+LEARNING_RATES = (0.1, 0.2, 0.3)
+MAX_DEPTHS = (4, 6, 8)
+MIN_CHILD_WEIGHTS = (5, 25, 100)
 
 
 def load_split(name):
     path = PROCESSED_DIR / f"{name}.csv"
     if not path.is_file():
-        raise SystemExit(f"Missing {path}. Run src/preprocessing.py first.")
+        raise SystemExit(f"Missing {path}. Run src/preprocessing.py with the matching --split first.")
 
     data = pd.read_csv(
         path,
@@ -122,18 +132,14 @@ def evaluate_test():
     if not MODEL_PATH.is_file():
         raise SystemExit(f"Missing {MODEL_PATH}. Run this script without --test first.")
 
-    if __package__:
-        from .preprocessing import load_year, preprocess
-    else:
-        from preprocessing import load_year, preprocess
-
     bundle = joblib.load(MODEL_PATH)
     model = bundle["pipeline"]
     threshold = bundle["threshold"]
-    with redirect_stdout(StringIO()):
-        test = preprocess(load_year(2025))
-    target = test["target"]
-    probabilities = model.predict_proba(test[list(model.feature_names_in_)])[:, 1]
+    if list(model.feature_names_in_) != FEATURES:
+        raise SystemExit(f"{MODEL_PATH} uses older features. Retrain without --test first.")
+
+    test_features, target = load_split("test")
+    probabilities = model.predict_proba(test_features)[:, 1]
     predictions = probabilities >= threshold
 
     params = model.named_steps["classifier"].get_params()
@@ -152,7 +158,18 @@ def evaluate_test():
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description="Train or evaluate AppealAssist boosted trees.")
     parser.add_argument("--test", action="store_true", help="Evaluate the saved model on 2025.")
-    if parser.parse_args().test:
+    parser.add_argument("--split", choices=["temporal", "random"], default="temporal")
+    parser.add_argument("--original", action="store_true", help="Use only the original 6 features and the grid used for them.")
+    args = parser.parse_args()
+    if args.split == "random":
+        PROCESSED_DIR = PROCESSED_DIR / "random"
+        MODEL_PATH = Path("models/boosted_trees_random.joblib")
+    if args.original:
+        NUMERIC_FEATURES = ["mailed_bldg", "mailed_land", "mailed_tot"]
+        FEATURES = NUMERIC_FEATURES + CATEGORICAL_FEATURES
+        LEARNING_RATES, MAX_DEPTHS, MIN_CHILD_WEIGHTS = (0.05, 0.1, 0.2), (3, 4, 5, 6), (1, 5, 25)
+        MODEL_PATH = MODEL_PATH.with_name(MODEL_PATH.stem + "_original.joblib")
+    if args.test:
         evaluate_test()
     else:
         main()
